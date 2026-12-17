@@ -1,0 +1,317 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    color: #263449;
+}
+
+/* Страница входа */
+
+.login-body {
+    min-height: 100vh;
+    background: #f1f3f7;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 35px;
+}
+
+.login-wrapper {
+    width: 100%;
+    max-width: 1050px;
+    min-height: 620px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: #ffffff;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 15px 50px rgba(30, 45, 70, 0.09);
+}
+
+/* Левая информационная часть */
+
+.login-info {
+    background: #243650;
+    color: #ffffff;
+    padding: 48px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.system-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 23px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+}
+
+.logo-symbol {
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #ffffff;
+    color: #243650;
+    border-radius: 9px;
+    font-size: 23px;
+    font-weight: 700;
+}
+
+.info-content {
+    max-width: 390px;
+    margin: 60px 0;
+}
+
+.info-label,
+.form-overline {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.7px;
+}
+
+.info-label {
+    color: #aebbd0;
+    margin-bottom: 22px;
+}
+
+.info-content h1 {
+    font-size: 34px;
+    line-height: 1.3;
+    font-weight: 600;
+    margin-bottom: 22px;
+}
+
+.info-content p {
+    color: #c2ccda;
+    font-size: 15px;
+    line-height: 1.8;
+}
+
+.info-footer {
+    color: #aebbd0;
+    font-size: 12px;
+}
+
+/* Правая часть */
+
+.login-form-section {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 50px;
+}
+
+.login-form-container {
+    width: 100%;
+    max-width: 355px;
+}
+
+.form-overline {
+    color: #526b91;
+    margin-bottom: 13px;
+}
+
+.form-heading {
+    margin-bottom: 35px;
+}
+
+.form-heading h2 {
+    color: #263449;
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.form-heading p {
+    color: #8590a0;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* Сообщения */
+
+.messages {
+    margin-bottom: 22px;
+}
+
+.message {
+    padding: 12px 14px;
+    margin-bottom: 9px;
+    border-radius: 7px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.message-danger {
+    background: #fff0ef;
+    color: #b43e39;
+    border: 1px solid #f3d0ce;
+}
+
+.message-warning {
+    background: #fff7e8;
+    color: #94651b;
+    border: 1px solid #f0dfbd;
+}
+
+.message-success {
+    background: #edf8f1;
+    color: #34764d;
+    border: 1px solid #d0e9d8;
+}
+
+.message-info {
+    background: #edf3fa;
+    color: #365b83;
+    border: 1px solid #d4e2f0;
+}
+
+/* Поля формы */
+
+.input-group {
+    margin-bottom: 23px;
+}
+
+.input-group label {
+    display: block;
+    margin-bottom: 9px;
+    color: #34445a;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.input-group input {
+    width: 100%;
+    height: 49px;
+    padding: 0 14px;
+    border: 1px solid #dce1e9;
+    border-radius: 7px;
+    outline: none;
+    color: #263449;
+    background: #ffffff;
+    font-size: 14px;
+    transition: 0.2s;
+}
+
+.input-group input::placeholder {
+    color: #a3acb9;
+}
+
+.input-group input:focus {
+    border-color: #536f9c;
+    box-shadow: 0 0 0 3px rgba(83, 111, 156, 0.10);
+}
+
+/* Кнопка */
+
+.login-submit {
+    width: 100%;
+    height: 49px;
+    margin-top: 7px;
+    background: #304969;
+    border: none;
+    border-radius: 7px;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.login-submit:hover {
+    background: #243650;
+}
+
+.login-submit:active {
+    transform: translateY(1px);
+}
+
+/* Примечание */
+
+.security-note {
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid #edf0f4;
+    color: #929cab;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+/* Адаптация */
+
+@media (max-width: 800px) {
+    .login-body {
+        padding: 15px;
+    }
+
+    .login-wrapper {
+        grid-template-columns: 1fr;
+        max-width: 480px;
+    }
+
+    .login-info {
+        min-height: 220px;
+        padding: 30px;
+    }
+
+    .info-content {
+        margin: 35px 0 15px;
+    }
+
+    .info-content h1 {
+        font-size: 25px;
+    }
+
+    .info-footer {
+        display: none;
+    }
+
+    .login-form-section {
+        padding: 35px 28px;
+    }
+}
+
+@media (max-width: 400px) {
+    .login-body {
+        padding: 0;
+        background: #ffffff;
+    }
+
+    .login-wrapper {
+        min-height: 100vh;
+        border-radius: 0;
+        box-shadow: none;
+    }
+}
+.navbar-control {
+    min-height: 70px;
+    padding: 12px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #243650;
+    color: white;
+}
+
+.navbar-control .login-submit {
+    width: auto;
+    padding: 0 24px;
+    margin: 0;
+    background: white;
+    color: #243650;
+}
+
+.dashboard {
+    max-width: 1100px;
+    margin: 50px auto;
+    padding: 25px;
+}

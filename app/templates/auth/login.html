@@ -1,0 +1,119 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Вход в систему | ControlP</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="login-body">
+
+    <div class="login-wrapper">
+
+        <section class="login-info">
+            <div class="system-logo">
+                <div class="logo-symbol">C</div>
+                <span>ControlP</span>
+            </div>
+
+            <div class="info-content">
+                <div class="info-label">ИНФОРМАЦИОННАЯ СИСТЕМА</div>
+
+                <h1>
+                    Контроль исполнения
+                    организационных поручений
+                </h1>
+
+                <p>
+                    Единое рабочее пространство для учёта,
+                    распределения и контроля выполнения поручений.
+                </p>
+            </div>
+
+            <div class="info-footer">
+                ControlP · Система управления поручениями
+            </div>
+        </section>
+
+        <section class="login-form-section">
+
+            <div class="login-form-container">
+
+                <div class="form-heading">
+                    <div class="form-overline">АВТОРИЗАЦИЯ</div>
+                    <h2>Вход в систему</h2>
+                    <p>Введите данные своей учётной записи.</p>
+                </div>
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        <div class="messages">
+                            {% for category, message in messages %}
+                                <div class="message message-{{ category }}">
+                                    {{ message }}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+
+                <form method="POST"
+                      action="{{ url_for('auth.login') }}"
+                      autocomplete="on">
+
+                    <input type="hidden" name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <div class="input-group">
+                        <label for="login">Логин</label>
+
+                        <input
+                            type="text"
+                            id="login"
+                            name="login"
+                            placeholder="Введите логин"
+                            value="{{ request.form.get('login', '') }}"
+                            maxlength="50"
+                            autocomplete="username"
+                            required
+                            autofocus
+                        >
+                    </div>
+
+                    <div class="input-group">
+                        <label for="password">Пароль</label>
+
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Введите пароль"
+                            maxlength="128"
+                            autocomplete="current-password"
+                            required
+                        >
+                    </div>
+
+                    <button type="submit" class="login-submit">
+                        Войти в систему
+                    </button>
+
+                </form>
+
+                <div class="security-note">
+                    Доступ предоставляется только зарегистрированным
+                    пользователям системы.
+                </div>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</body>
+</html>

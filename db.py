@@ -1,14 +1,12 @@
-import psycopg2
-from config import Config
+from sqlalchemy import URL
 
-def get_db_connection():
-    connection = psycopg2.connect(
-        dbname=Config.DB_NAME,
-        user=Config.DB_USER,
-        password=Config.DB_PASSWORD,
-        host=Config.DB_HOST,
-        port=Config.DB_PORT,
-        options=f'-c search_path={Config.DB_SCHEMA}'
+
+def get_database_url():
+    return URL.create(
+        drivername='postgresql+psycopg2',
+        username='e-a-shpak',
+        password='E$a3S7p@rY1xN#pV',
+        host='80.250.189.52',
+        port=5432,
+        database='db_e_a_shpak'
     )
-
-    return connection
