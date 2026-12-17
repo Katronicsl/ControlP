@@ -1,12 +1,13 @@
 from sqlalchemy import URL
+from config import Config
 
 
 def get_database_url():
     return URL.create(
         drivername='postgresql+psycopg2',
-        username='e-a-shpak',
-        password='E$a3S7p@rY1xN#pV',
-        host='80.250.189.52',
-        port=5432,
-        database='db_e_a_shpak'
+        username=Config.DB_USER,
+        password=Config.DB_PASSWORD,
+        host=Config.DB_HOST,
+        port=int(Config.DB_PORT),
+        database=Config.DB_NAME
     )

@@ -1,0 +1,144 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Панель администратора — ControlP</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="admin-body">
+
+<aside class="sidebar">
+    <a class="brand" href="{{ url_for('admin.dashboard') }}">
+        <span class="brand-icon">C</span>
+        <span>ControlP</span>
+    </a>
+
+    <div class="sidebar-label">МЕНЮ</div>
+
+    <a class="sidebar-link active" href="{{ url_for('admin.dashboard') }}">
+        <span>▦</span> Главная
+    </a>
+    <a class="sidebar-link" href="{{ url_for('admin.users') }}">
+        <span>♙</span> Пользователи
+    </a>
+
+    <div class="sidebar-bottom">
+        <div class="sidebar-user">
+            <div class="avatar">А</div>
+            <div>
+                <strong>Администратор</strong>
+                <small>Управление системой</small>
+            </div>
+        </div>
+
+        <form action="{{ url_for('auth.logout') }}" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="logout-button" type="submit">Выйти из системы</button>
+        </form>
+    </div>
+</aside>
+
+<main class="admin-content">
+    <header class="page-header">
+        <div>
+            <div class="breadcrumb">ControlP / Главная</div>
+            <h1>Панель управления</h1>
+            <p>Общая информация о состоянии системы</p>
+        </div>
+        <div class="header-date">{{ now }}</div>
+    </header>
+
+    <section class="welcome-card">
+        <div>
+            <span class="welcome-label">АДМИНИСТРИРОВАНИЕ</span>
+            <h2>Добро пожаловать!</h2>
+            <p>Здесь вы можете контролировать работу системы и управлять учётными записями.</p>
+            <a href="{{ url_for('admin.users') }}" class="primary-button">
+                Управление пользователями
+            </a>
+        </div>
+        <div class="welcome-decoration">CP</div>
+    </section>
+
+    <section class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon blue">♙</div>
+            <span>Всего пользователей</span>
+            <strong>{{ total_users }}</strong>
+            <small>Учётных записей в системе</small>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon green">✓</div>
+            <span>Активные аккаунты</span>
+            <strong>{{ active_users }}</strong>
+            <small>Могут входить в систему</small>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon orange">⊘</div>
+            <span>Заблокированные</span>
+            <strong>{{ blocked_users }}</strong>
+            <small>Доступ временно закрыт</small>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon purple">▤</div>
+            <span>Всего назначений</span>
+            <strong>{{ total_tasks }}</strong>
+            <small>Записей о назначении поручений</small>
+        </div>
+    </section>
+
+    <section class="dashboard-grid">
+        <div class="panel">
+            <div class="panel-heading">
+                <div>
+                    <h3>Состояние поручений</h3>
+                    <p>Распределение по текущим статусам</p>
+                </div>
+            </div>
+
+            {% set statuses = [
+                ('Ожидается', waiting_tasks, '#91A7C0'),
+                ('В процессе', in_progress_tasks, '#D7A14B'),
+                ('Выполнено', completed_tasks, '#4D9A78'),
+                ('Отменено', cancelled_tasks, '#B87575')
+            ] %}
+
+            {% for label, value, color in statuses %}
+            <div class="progress-item">
+                <div class="progress-label">
+                    <span>{{ label }}</span>
+                    <strong>{{ value }}</strong>
+                </div>
+
+                <div class="progress-track">
+                    <div class="progress-fill"
+                        style="--progress: {{ ((value / total_tasks) * 100) | round(1) if total_tasks > 0 else 0 }}; --progress-color: {{ color }};">
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="panel">
+            <div class="panel-heading">
+                <div>
+                    <h3>Контроль сроков</h3>
+                    <p>Поручения с истёкшим сроком</p>
+                </div>
+            </div>
+            <div class="overdue-number">{{ overdue_tasks }}</div>
+            <p class="muted-text">Просроченных назначений</p>
+            <div class="overdue-note">
+                Просроченным считается назначение, срок которого истёк, а статус ещё не «Выполнено» и не «Отменено».
+            </div>
+        </div>
+    </section>
+</main>
+
+</body>
+</html>

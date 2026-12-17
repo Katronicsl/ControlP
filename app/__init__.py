@@ -1,10 +1,12 @@
 
 from flask import Flask
 from flask_wtf.csrf import CSRFProtect, generate_csrf
+from app.routes.admin import admin
 
 from config import Config
 from db import get_database_url
 from app.models import db
+
 
 
 csrf = CSRFProtect()
@@ -18,8 +20,12 @@ def create_app():
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
     app.config['SQLALCHEMY_ENGINE_OPTIONS'] = {
+        'pool_pre_ping': True,
+        'pool_recycle': 300,
+        'pool_timeout': 30,
         'connect_args': {
-            'options': '-c search_path=coursework'
+            'options': '-c search_path=coursework',
+            'connect_timeout': 10
         }
     }
 
@@ -37,5 +43,6 @@ def create_app():
 
     app.register_blueprint(auth)
     app.register_blueprint(main)
+    app.register_blueprint(admin)   
 
     return app

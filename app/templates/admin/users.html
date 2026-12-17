@@ -1,0 +1,133 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Пользователи — ControlP</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="admin-body">
+
+<aside class="sidebar">
+    <a class="brand" href="{{ url_for('admin.dashboard') }}">
+        <span class="brand-icon">C</span>
+        <span>ControlP</span>
+    </a>
+
+    <div class="sidebar-label">МЕНЮ</div>
+
+    <a class="sidebar-link" href="{{ url_for('admin.dashboard') }}">
+        <span>▦</span> Главная
+    </a>
+    <a class="sidebar-link active" href="{{ url_for('admin.users') }}">
+        <span>♙</span> Пользователи
+    </a>
+
+    <div class="sidebar-bottom">
+        <div class="sidebar-user">
+            <div class="avatar">А</div>
+            <div>
+                <strong>Администратор</strong>
+                <small>Управление системой</small>
+            </div>
+        </div>
+        <form action="{{ url_for('auth.logout') }}" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="logout-button" type="submit">Выйти из системы</button>
+        </form>
+    </div>
+</aside>
+
+<main class="admin-content">
+    <header class="page-header">
+        <div>
+            <div class="breadcrumb">ControlP / Пользователи</div>
+            <h1>Пользователи системы</h1>
+            <p>Управление учётными записями и правами доступа</p>
+        </div>
+        <a href="{{ url_for('admin.create_user') }}" class="primary-button">
+            + Добавить пользователя
+        </a>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <section class="panel users-panel">
+        <div class="panel-heading">
+            <div>
+                <h3>Список учётных записей</h3>
+                <p>Всего записей: {{ users|length }}</p>
+            </div>
+        </div>
+
+        <div class="table-wrapper">
+            <table class="users-table">
+                <thead>
+                    <tr>
+                        <th>Сотрудник</th>
+                        <th>Логин</th>
+                        <th>Роль</th>
+                        <th>Отдел</th>
+                        <th>Статус доступа</th>
+                        <th>Действие</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <td>
+                            <div class="employee-cell">
+                                <div class="employee-avatar">
+                                    {{ user.employee.surname[0] if user.employee else '?' }}
+                                </div>
+                                <div>
+                                    <strong>
+                                        {{ user.employee.surname if user.employee else 'Сотрудник не указан' }}
+                                        {{ user.employee.first_name if user.employee else '' }}
+                                    </strong>
+                                    <small>{{ user.employee.patronymic or '' if user.employee else '' }}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>{{ user.login }}</td>
+                        <td><span class="role-label">{{ user.role.name if user.role else 'Не назначена' }}</span></td>
+                        <td>{{ user.employee.department.name if user.employee and user.employee.department else '—' }}</td>
+                        <td>
+                            {% if user.is_active %}
+                                <span class="status-label status-active">Активен</span>
+                            {% else %}
+                                <span class="status-label status-blocked">Заблокирован</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if user.id != session.get('user_id') %}
+                            <form method="POST" action="{{ url_for('admin.toggle_user', user_id=user.id) }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit"
+                                    class="table-action {% if user.is_active %}action-block{% else %}action-unblock{% endif %}">
+                                    {% if user.is_active %}Заблокировать{% else %}Разблокировать{% endif %}
+                                </button>
+                            </form>
+                            {% else %}
+                                <span class="muted-text">Текущий аккаунт</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="empty-state">Пользователи пока не добавлены.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+</body>
+</html>

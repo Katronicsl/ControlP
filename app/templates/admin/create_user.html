@@ -1,0 +1,81 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Добавление пользователя — ControlP</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<header class="navbar-control">
+    <strong>ControlP</strong>
+    <a href="{{ url_for('admin.users') }}">Назад к пользователям</a>
+</header>
+
+<main class="dashboard">
+    <h1>Добавление пользователя</h1>
+    <p>Заполните сведения о сотруднике и создайте для него учётную запись.</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <form method="POST" class="admin-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <h3>Данные сотрудника</h3>
+
+        <label>Фамилия *</label>
+        <input type="text" name="surname" required maxlength="50">
+
+        <label>Имя *</label>
+        <input type="text" name="first_name" required maxlength="50">
+
+        <label>Отчество</label>
+        <input type="text" name="patronymic" maxlength="50">
+
+        <label>Телефон</label>
+        <input type="text" name="phone" maxlength="20">
+
+        <label>Отдел</label>
+        <select name="department_id">
+            <option value="">Не выбран</option>
+            {% for department in departments %}
+                <option value="{{ department.id }}">{{ department.name }}</option>
+            {% endfor %}    
+        </select>
+
+        <label>Должность</label>
+        <select name="position_id">
+            <option value="">Не выбрана</option>
+            {% for position in positions %}
+                <option value="{{ position.id }}">{{ position.name }}</option>
+            {% endfor %}
+        </select>
+
+        <h3>Учётная запись</h3>
+
+        <label>Логин *</label>
+        <input type="text" name="login" required maxlength="50">
+
+        <label>Пароль *</label>
+        <input type="password" name="password" required minlength="8">
+
+        <label>Роль *</label>
+        <select name="role_id" required>
+            <option value="">Выберите роль</option>
+            {% for role in roles %}
+                <option value="{{ role.id }}">{{ role.name }}</option>
+            {% endfor %}
+        </select>
+
+        <button type="submit" class="login-submit">Создать пользователя</button>
+    </form>
+</main>
+
+</body>
+</html>

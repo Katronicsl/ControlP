@@ -1,0 +1,38 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ControlP — Главная</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header class="navbar-control">
+        <strong>ControlP</strong>
+
+        <form action="{{ url_for('auth.logout') }}" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="login-submit">Выйти</button>
+        </form>
+    </header>
+
+    <main class="dashboard">
+        <h1>Добро пожаловать!</h1>
+
+        <p>
+            {{ user.employee.surname }}
+            {{ user.employee.first_name }}
+            {{ user.employee.patronymic or '' }}
+        </p>
+
+        <p>Ваша роль: {{ user.role.name }}</p>
+        {% if user.role.name == 'администратор' %}
+        <a href="{{ url_for('admin.users') }}" class="login-submit">
+            Управление пользователями
+        </a>
+    {% endif %} 
+    </main>
+    
+</body>
+</html>
