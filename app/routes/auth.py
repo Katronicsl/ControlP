@@ -29,17 +29,17 @@ def login():
         login_value = request.form.get('login', '').strip()
         password = request.form.get('password', '')
 
-        # Проверка заполнения полей
+
         if not login_value or not password:
             flash('Заполните логин и пароль.', 'warning')
             return render_template('auth/login.html')
 
-        # Проверка длины и допустимых символов логина
+
         if len(login_value) > 50 or not re.fullmatch(r'[A-Za-z0-9_.@-]+', login_value):
             flash('Логин содержит недопустимые символы.', 'warning')
             return render_template('auth/login.html')
 
-        # Ограничение длины пароля
+
         if len(password) > 128:
             flash('Некорректный пароль.', 'warning')
             return render_template('auth/login.html')
@@ -47,22 +47,21 @@ def login():
         try:
             user = User.query.filter_by(login=login_value).first()
 
-            # Пользователь не найден
             if user is None:
                 flash('Неверный логин или пароль.', 'danger')
                 return render_template('auth/login.html')
 
-            # Проверка активности аккаунта
+
             if not user.is_active:
                 flash('Учётная запись заблокирована. Обратитесь к администратору.', 'danger')
                 return render_template('auth/login.html')
 
-            # Проверка наличия роли
+
             if user.role is None:
                 flash('Для учётной записи не назначена роль. Обратитесь к администратору.', 'danger')
                 return render_template('auth/login.html')
 
-            # Проверка хеша пароля
+
             try:
                 password_valid = check_password_hash(user.password, password)
             except (ValueError, TypeError):

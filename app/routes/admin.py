@@ -60,7 +60,21 @@ def users():
     users_list = User.query.order_by(User.id).all()
     return render_template('admin/users.html', users=users_list)
 
+def generate_temporary_password():
+    alphabet = string.ascii_letters + string.digits + '!@#$%&*'
 
+    password = (
+        secrets.choice(string.ascii_uppercase)
+        + secrets.choice(string.ascii_lowercase)
+        + secrets.choice(string.digits)
+        + secrets.choice('!@#$%&*')
+        + ''.join(secrets.choice(alphabet) for _ in range(12))
+    )
+
+    password_list = list(password)
+    secrets.SystemRandom().shuffle(password_list)
+
+    return ''.join(password_list)
 
 @admin.route('/users/create', methods=['GET', 'POST'])
 @role_required('администратор')
@@ -93,7 +107,7 @@ def create_user():
                 flash('Выбрана неизвестная роль.', 'danger')
 
             else:
-                # Транслитерация имени и фамилии
+
                 translit = str.maketrans({
                     'а': 'a', 'б': 'b', 'в': 'v', 'г': 'g',
                     'д': 'd', 'е': 'e', 'ё': 'e', 'ж': 'zh',
@@ -112,14 +126,14 @@ def create_user():
                     + first_name.lower().translate(translit)
                 )
 
-                # Убираем недопустимые символы
+
                 base_login = re.sub(
                     r'[^a-z0-9.]',
                     '',
                     base_login
                 )[:40]
 
-                # Проверяем уникальность логина
+
                 generated_login = base_login
 
                 while User.query.filter_by(
@@ -130,24 +144,7 @@ def create_user():
                         + str(secrets.randbelow(9000) + 1000)
                     )
 
-                # Генерируем временный пароль
-                alphabet = string.ascii_letters + string.digits + '!@#$%&*'
-
-                generated_password = (
-                    secrets.choice(string.ascii_uppercase)
-                    + secrets.choice(string.ascii_lowercase)
-                    + secrets.choice(string.digits)
-                    + secrets.choice('!@#$%&*')
-                    + ''.join(
-                        secrets.choice(alphabet)
-                        for _ in range(12)
-                    )
-                )
-
-                # Перемешиваем символы пароля
-                password_list = list(generated_password)
-                secrets.SystemRandom().shuffle(password_list)
-                generated_password = ''.join(password_list)
+                generated_password = generate_temporary_password()
 
                 try:
                     employee = Employee(
@@ -188,7 +185,7 @@ def create_user():
 
                     db.session.commit()
 
-                    # Показываем данные администратору один раз
+        
                     return render_template(
                         'admin/create_user.html',
                         roles=roles,
