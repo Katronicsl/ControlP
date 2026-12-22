@@ -1,0 +1,166 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Панель оператора — ControlP</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/operator.css') }}">
+</head>
+<body class="operator-body">
+
+<aside class="sidebar">
+    <a class="brand" href="{{ url_for('operator.dashboard') }}">
+        <span class="brand-icon">C</span>
+        <span>ControlP</span>
+    </a>
+
+    <div class="sidebar-label">РАБОЧЕЕ МЕСТО</div>
+
+    <a class="sidebar-link active" href="{{ url_for('operator.dashboard') }}">
+        <span>▦</span> Главная
+    </a>
+
+    <a class="sidebar-link" href="{{ url_for('operator.tasks') }}">
+        <span>▤</span> Все поручения
+    </a>
+
+    <a class="sidebar-link" href="{{ url_for('operator.create_task') }}">
+        <span>＋</span> Создать поручение
+    </a>
+
+    <a class="sidebar-link" href="#">
+        <span>◷</span> Контроль сроков
+    </a>
+
+    <div class="sidebar-bottom">
+        <div class="sidebar-user">
+            <div class="avatar">О</div>
+            <div>
+                <strong>Оператор</strong>
+                <small>Работа с поручениями</small>
+            </div>
+        </div>
+
+        <form action="{{ url_for('auth.logout') }}" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="logout-button" type="submit">Выйти из системы</button>
+        </form>
+    </div>
+</aside>
+
+<main class="admin-content">
+
+    <button class="sidebar-toggle" id="sidebarToggle" type="button">
+        ☰
+    </button>
+
+    <header class="page-header">
+        <div>
+            <div class="breadcrumb">ControlP / Главная</div>
+            <h1>Рабочая панель</h1>
+            <p>Управление и контроль зарегистрированных поручений</p>
+        </div>
+        <div class="header-date">{{ now }}</div>
+    </header>
+
+    <section class="welcome-card">
+        <div>
+            <span class="welcome-label">РАБОЧЕЕ МЕСТО ОПЕРАТОРА</span>
+            <h2>Добро пожаловать!</h2>
+            <p>Здесь вы можете регистрировать поручения, редактировать информацию и контролировать сроки их исполнения.</p>
+            <a href="#" class="primary-button">Создать поручение</a>
+        </div>
+        <div class="welcome-decoration">CP</div>
+    </section>
+
+    <section class="stats-grid">
+
+        <div class="stat-card">
+            <div class="stat-icon blue">▤</div>
+            <span>Всего поручений</span>
+            <strong>{{ total_tasks }}</strong>
+            <small>Зарегистрировано в системе</small>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon orange">◷</div>
+            <span>Ожидают исполнения</span>
+            <strong>{{ waiting_tasks }}</strong>
+            <small>Ещё не начаты</small>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon purple">↻</div>
+            <span>В процессе</span>
+            <strong>{{ in_progress_tasks }}</strong>
+            <small>Находятся в работе</small>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon green">✓</div>
+            <span>Выполнено</span>
+            <strong>{{ completed_tasks }}</strong>
+            <small>Успешно завершены</small>
+        </div>
+
+    </section>
+
+    <section class="dashboard-grid">
+
+        <div class="panel">
+            <div class="panel-heading">
+                <div>
+                    <h3>Состояние поручений</h3>
+                    <p>Распределение по текущим статусам</p>
+                </div>
+            </div>
+
+            {% set statuses = [
+                ('Ожидается', waiting_tasks, '#91A7C0'),
+                ('В процессе', in_progress_tasks, '#D7A14B'),
+                ('Выполнено', completed_tasks, '#4D9A78'),
+                ('Отменено', cancelled_tasks, '#B87575')
+            ] %}
+
+            {% for label, value, color in statuses %}
+            <div class="progress-item">
+                <div class="progress-label">
+                    <span>{{ label }}</span>
+                    <strong>{{ value }}</strong>
+                </div>
+
+                <div class="progress-track">
+                    <div class="progress-fill"
+                         style="--progress: {{ ((value / total_assignments) * 100) | round(1) if total_assignments > 0 else 0 }}; --progress-color: {{ color }};">
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="panel">
+            <div class="panel-heading">
+                <div>
+                    <h3>Контроль сроков</h3>
+                    <p>Требуют внимания оператора</p>
+                </div>
+            </div>
+
+            <div class="overdue-number">{{ overdue_tasks }}</div>
+            <p class="muted-text">Просроченных назначений</p>
+
+            <div class="overdue-note">
+                Сегодня срок исполнения истекает у {{ today_tasks }} назначений.
+                Проверьте актуальность информации.
+            </div>
+        </div>
+
+    </section>
+
+</main>
+
+<script src="{{ url_for('static', filename='js/sidebar.js') }}"></script>
+
+</body>
+</html>

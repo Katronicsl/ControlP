@@ -4,10 +4,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Добавление пользователя — ControlP</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}?v=3">
 </head>
-<body>
+
+<body class="create-user-page">
 
 <header class="navbar-control">
     <strong>ControlP</strong>
@@ -15,6 +19,7 @@
 </header>
 
 <main class="dashboard">
+
     <h1>Добавление пользователя</h1>
     <p>Заполните сведения о сотруднике и создайте для него учётную запись.</p>
 
@@ -24,7 +29,46 @@
         {% endfor %}
     {% endwith %}
 
+    {% if created %}
+    <div class="generated-credentials">
+
+        <h3>Учётная запись успешно создана!</h3>
+
+        <p>Передайте сотруднику следующие данные для входа.</p>
+
+        <label>Логин</label>
+        <div class="credential-field">
+            <input type="text" id="generatedLogin"
+                   value="{{ generated_login }}" readonly>
+            <button type="button" data-copy-target="generatedLogin">
+                Копировать
+            </button>
+        </div>
+
+        <label>Временный пароль</label>
+        <div class="credential-field">
+            <input type="text" id="generatedPassword"
+                   value="{{ generated_password }}" readonly>
+            <button type="button" data-copy-target="generatedPassword">
+                Копировать
+            </button>
+        </div>
+
+        <p class="credential-warning">
+            Внимание! Пароль больше не будет показан.
+            Сохраните его и передайте сотруднику безопасным способом.
+        </p>
+
+        <a href="{{ url_for('admin.users') }}" class="login-submit">
+            Перейти к пользователям
+        </a>
+
+    </div>
+
+    {% else %}
+
     <form method="POST" class="admin-form">
+
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
         <h3>Данные сотрудника</h3>
@@ -46,7 +90,7 @@
             <option value="">Не выбран</option>
             {% for department in departments %}
                 <option value="{{ department.id }}">{{ department.name }}</option>
-            {% endfor %}    
+            {% endfor %}
         </select>
 
         <label>Должность</label>
@@ -59,11 +103,13 @@
 
         <h3>Учётная запись</h3>
 
-        <label>Логин *</label>
-        <input type="text" name="login" required maxlength="50">
-
-        <label>Пароль *</label>
-        <input type="password" name="password" required minlength="8">
+        <div class="account-info">
+            <strong>Автоматическое создание доступа</strong>
+            <p>
+                Логин и временный пароль будут сгенерированы
+                системой автоматически после создания пользователя.
+            </p>
+        </div>
 
         <label>Роль *</label>
         <select name="role_id" required>
@@ -73,9 +119,15 @@
             {% endfor %}
         </select>
 
-        <button type="submit" class="login-submit">Создать пользователя</button>
-    </form>
-</main>
+        <button type="submit" class="login-submit">
+            Создать пользователя
+        </button>
 
+    </form>
+
+    {% endif %}
+
+</main>
+<script src="{{ url_for('static', filename='js/copy_credentials.js') }}"></script>
 </body>
 </html>

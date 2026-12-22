@@ -90,8 +90,26 @@ class Task(db.Model):
     description = db.Column(db.Text)
     issue_date = db.Column(db.Date, nullable=False)
     deadline = db.Column(db.Date, nullable=False)
-    created_by = db.Column(db.Integer, db.ForeignKey('coursework.users.id'), nullable=False)
-    created_at = db.Column(db.DateTime, nullable=False)
+
+    created_by = db.Column(
+        db.Integer,
+        db.ForeignKey('coursework.users.id'),
+        nullable=False
+    )
+
+    manager_id = db.Column(
+        db.Integer,
+        db.ForeignKey('coursework.managers.id'),
+        nullable=True
+    )
+
+    created_at = db.Column(
+        db.DateTime,
+        nullable=False,
+        server_default=db.func.current_timestamp()
+    )
+
+    manager = db.relationship('Manager', backref='tasks')
 
 
 class TaskIssuance(db.Model):

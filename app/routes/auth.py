@@ -72,7 +72,7 @@ def login():
                 flash('Неверный логин или пароль.', 'danger')
                 return render_template('auth/login.html')
 
-            # Создание пользовательской сессии
+
             session.clear()
             session.permanent = True
             session['user_id'] = user.id

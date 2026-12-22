@@ -1,0 +1,293 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Все поручения — ControlP</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/operator.css') }}">
+</head>
+
+<body class="operator-body">
+
+<aside class="sidebar" id="sidebar">
+    <a class="brand" href="{{ url_for('operator.dashboard') }}">
+        <span class="brand-icon">C</span>
+        <span>ControlP</span>
+    </a>
+
+    <div class="sidebar-label">РАБОЧЕЕ МЕСТО</div>
+
+    <a class="sidebar-link" href="{{ url_for('operator.dashboard') }}">
+        <span>▦</span> Главная
+    </a>
+
+    <a class="sidebar-link active" href="{{ url_for('operator.tasks') }}">
+        <span>▤</span> Все поручения
+    </a>
+
+    <a class="sidebar-link" href="{{ url_for('operator.create_task') }}">
+        <span>＋</span> Создать поручение
+    </a>
+
+    <a class="sidebar-link" href="#">
+        <span>◷</span> Контроль сроков
+    </a>
+
+    <div class="sidebar-bottom">
+        <div class="sidebar-user">
+            <div class="avatar">О</div>
+            <div>
+                <strong>Оператор</strong>
+                <small>Работа с поручениями</small>
+            </div>
+        </div>
+
+        <form action="{{ url_for('auth.logout') }}" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="logout-button" type="submit">Выйти из системы</button>
+        </form>
+    </div>
+</aside>
+
+<main class="admin-content">
+
+    <button
+        class="sidebar-toggle"
+        id="sidebarToggle"
+        type="button"
+        aria-label="Скрыть меню"
+        aria-expanded="true"
+    >☰</button>
+
+    <header class="page-header">
+        <div>
+            <div class="breadcrumb">ControlP / Поручения</div>
+            <h1>Все поручения</h1>
+            <p>Просмотр, поиск и управление зарегистрированными поручениями</p>
+        </div>
+    </header>
+
+    <section class="tasks-panel">
+
+        <div class="tasks-toolbar">
+            <div>
+                <h3>Список поручений</h3>
+                <p>Найдено записей: {{ tasks|length }}</p>
+            </div>
+
+            <a href="{{ url_for('operator.create_task') }}" class="primary-button">
+                ＋ Создать поручение
+            </a>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="form-alert {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="GET"
+              action="{{ url_for('operator.tasks') }}"
+              class="tasks-filters">
+
+            <input
+                type="text"
+                name="search"
+                placeholder="Поиск по номеру или названию..."
+                value="{{ search }}"
+            >
+
+            <select name="manager_id">
+                <option value="">Все руководители</option>
+
+                {% for manager in managers %}
+                    <option value="{{ manager.id }}"
+                        {% if selected_manager == manager.id|string %}selected{% endif %}>
+                        {{ manager.employee.surname }}
+                        {{ manager.employee.first_name }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <select name="status">
+                <option value="">Все статусы</option>
+
+                <option value="не назначено"
+                    {% if selected_status == 'не назначено' %}selected{% endif %}>
+                    Не назначено
+                </option>
+
+                <option value="ожидается"
+                    {% if selected_status == 'ожидается' %}selected{% endif %}>
+                    Ожидается
+                </option>
+
+                <option value="в процессе"
+                    {% if selected_status == 'в процессе' %}selected{% endif %}>
+                    В процессе
+                </option>
+
+                <option value="выполнено"
+                    {% if selected_status == 'выполнено' %}selected{% endif %}>
+                    Выполнено
+                </option>
+
+                <option value="отменено"
+                    {% if selected_status == 'отменено' %}selected{% endif %}>
+                    Отменено
+                </option>
+            </select>
+
+            <button type="submit" class="filter-button">Найти</button>
+
+            <a href="{{ url_for('operator.tasks') }}" class="reset-button">
+                Сбросить
+            </a>
+
+        </form>
+
+        <div class="table-wrapper">
+            <table class="operator-tasks-table">
+
+                <thead>
+                    <tr>
+                        <th>Номер / поручение</th>
+                        <th>Руководитель</th>
+                        <th>Исполнитель</th>
+                        <th>Дата назначения</th>
+                        <th>Срок</th>
+                        <th>Статус</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in tasks %}
+                    <tr>
+
+                        <td>
+                            <div class="task-name">
+                                <strong>{{ item.task.task_number }}</strong>
+                                <span>{{ item.task.task_name }}</span>
+                            </div>
+                        </td>
+
+                        <td>
+                            {% if item.manager and item.manager.employee %}
+                                {{ item.manager.employee.surname }}
+                                {{ item.manager.employee.first_name }}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if item.performer and item.performer.employee %}
+                                {{ item.performer.employee.surname }}
+                                {{ item.performer.employee.first_name }}
+                            {% else %}
+                                <span class="not-assigned">Не назначен</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if item.assigned_at %}
+                                {{ item.assigned_at.strftime('%d.%m.%Y') }}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <span class="{% if item.task.deadline < today and item.status not in ['выполнено', 'отменено'] %}deadline-overdue{% endif %}">
+                                {{ item.task.deadline.strftime('%d.%m.%Y') }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {% if item.status == 'не назначено' %}
+                                <span class="task-status status-waiting">
+                                    Не назначено
+                                </span>
+                            {% elif item.status == 'ожидается' %}
+                                <span class="task-status status-waiting">
+                                    Ожидается
+                                </span>
+                            {% elif item.status == 'в процессе' %}
+                                <span class="task-status status-progress">
+                                    В процессе
+                                </span>
+                            {% elif item.status == 'выполнено' %}
+                                <span class="task-status status-done">
+                                    Выполнено
+                                </span>
+                            {% elif item.status == 'отменено' %}
+                                <span class="task-status status-cancelled">
+                                    Отменено
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if item.can_edit %}
+                                <div class="task-actions">
+
+                                    <a
+                                        href="{{ url_for('operator.edit_task', task_id=item.task.id) }}"
+                                        class="action-button edit-button"
+                                    >
+                                        Изменить
+                                    </a>
+
+                                    <form
+                                        method="POST"
+                                        action="{{ url_for('operator.delete_task', task_id=item.task.id) }}"
+                                        onsubmit="return confirm('Вы действительно хотите удалить это поручение?');"
+                                    >
+                                        <input
+                                            type="hidden"
+                                            name="csrf_token"
+                                            value="{{ csrf_token() }}"
+                                        >
+
+                                        <button
+                                            type="submit"
+                                            class="action-button delete-button"
+                                        >
+                                            Удалить
+                                        </button>
+                                    </form>
+
+                                </div>
+                            {% else %}
+                                <span class="actions-locked" title="Исполнитель уже назначен">
+                                    Недоступно
+                                </span>
+                            {% endif %}
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="tasks-empty">
+                            Поручения не найдены
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+
+    </section>
+
+</main>
+
+<script src="{{ url_for('static', filename='js/sidebar.js') }}"></script>
+
+</body>
+</html>

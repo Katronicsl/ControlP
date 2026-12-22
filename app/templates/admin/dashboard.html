@@ -7,6 +7,7 @@
     <title>Панель администратора — ControlP</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
+<script src="{{ url_for('static', filename='js/sidebar.js') }}"></script>
 <body class="admin-body">
 
 <aside class="sidebar">
@@ -41,6 +42,9 @@
 </aside>
 
 <main class="admin-content">
+    <button class="sidebar-toggle" id="sidebarToggle" type="button" aria-label="Скрыть меню">
+        ☰
+    </button>
     <header class="page-header">
         <div>
             <div class="breadcrumb">ControlP / Главная</div>

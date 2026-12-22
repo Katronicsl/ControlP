@@ -1,12 +1,15 @@
 
 from flask import Flask
 from flask_wtf.csrf import CSRFProtect, generate_csrf
-from app.routes.admin import admin
 
 from config import Config
 from db import get_database_url
 from app.models import db
 
+from app.routes.admin import admin
+from app.routes.auth import auth
+from app.routes.main import main
+from app.routes.operator import operator
 
 
 csrf = CSRFProtect()
@@ -35,14 +38,13 @@ def create_app():
     app.config['PERMANENT_SESSION_LIFETIME'] = 1800
 
     db.init_app(app)
+
     csrf.init_app(app)
     app.jinja_env.globals['csrf_token'] = generate_csrf
 
-    from app.routes.auth import auth
-    from app.routes.main import main
-
     app.register_blueprint(auth)
     app.register_blueprint(main)
-    app.register_blueprint(admin)   
+    app.register_blueprint(admin)
+    app.register_blueprint(operator)
 
     return app

@@ -1,11 +1,16 @@
 
 from datetime import datetime, date
 
-from flask import Blueprint, render_template, request, redirect, url_for, flash, session
+from flask import Blueprint, render_template, request, redirect, url_for, flash, session, current_app
 from werkzeug.security import generate_password_hash
 
 from app.models import db, User, Role, Employee, Manager, Performer, Department, Position, Task, TaskIssuance
 from app.decorators import role_required
+
+import secrets
+import string
+import re
+import unicodedata
 
 
 admin = Blueprint('admin', __name__, url_prefix='/admin')
@@ -56,6 +61,7 @@ def users():
     return render_template('admin/users.html', users=users_list)
 
 
+
 @admin.route('/users/create', methods=['GET', 'POST'])
 @role_required('администратор')
 def create_user():
@@ -64,9 +70,11 @@ def create_user():
     departments = Department.query.order_by(Department.name).all()
     positions = Position.query.order_by(Position.name).all()
 
+    generated_login = None
+    generated_password = None
+
     if request.method == 'POST':
-        login = request.form.get('login', '').strip()
-        password = request.form.get('password', '')
+
         surname = request.form.get('surname', '').strip()
         first_name = request.form.get('first_name', '').strip()
         patronymic = request.form.get('patronymic', '').strip()
@@ -75,70 +83,140 @@ def create_user():
         department_id = request.form.get('department_id') or None
         position_id = request.form.get('position_id') or None
 
-        if not all([login, password, surname, first_name, role_id]):
+        if not all([surname, first_name, role_id]):
             flash('Заполните все обязательные поля.', 'warning')
-            return redirect(url_for('admin.create_user'))
 
-        if len(login) > 50 or len(password) < 8:
-            flash('Логин должен быть не длиннее 50 символов, пароль — не менее 8 символов.', 'warning')
-            return redirect(url_for('admin.create_user'))
+        else:
+            role = db.session.get(Role, role_id)
 
-        if User.query.filter_by(login=login).first():
-            flash('Такой логин уже существует.', 'warning')
-            return redirect(url_for('admin.create_user'))
+            if role is None:
+                flash('Выбрана неизвестная роль.', 'danger')
 
-        role = db.session.get(Role, role_id)
+            else:
+                # Транслитерация имени и фамилии
+                translit = str.maketrans({
+                    'а': 'a', 'б': 'b', 'в': 'v', 'г': 'g',
+                    'д': 'd', 'е': 'e', 'ё': 'e', 'ж': 'zh',
+                    'з': 'z', 'и': 'i', 'й': 'y', 'к': 'k',
+                    'л': 'l', 'м': 'm', 'н': 'n', 'о': 'o',
+                    'п': 'p', 'р': 'r', 'с': 's', 'т': 't',
+                    'у': 'u', 'ф': 'f', 'х': 'kh', 'ц': 'ts',
+                    'ч': 'ch', 'ш': 'sh', 'щ': 'shch',
+                    'ъ': '', 'ы': 'y', 'ь': '', 'э': 'e',
+                    'ю': 'yu', 'я': 'ya'
+                })
 
-        if role is None:
-            flash('Выбрана неизвестная роль.', 'danger')
-            return redirect(url_for('admin.create_user'))
+                base_login = (
+                    surname.lower().translate(translit)
+                    + '.'
+                    + first_name.lower().translate(translit)
+                )
 
-        try:
-            employee = Employee(
-                surname=surname,
-                first_name=first_name,
-                patronymic=patronymic or None,
-                phone=phone or None,
-                department_id=department_id,
-                position_id=position_id
-            )
+                # Убираем недопустимые символы
+                base_login = re.sub(
+                    r'[^a-z0-9.]',
+                    '',
+                    base_login
+                )[:40]
 
-            db.session.add(employee)
-            db.session.flush()
+                # Проверяем уникальность логина
+                generated_login = base_login
 
-            user = User(
-                login=login,
-                password=generate_password_hash(password),
-                role_id=role.id,
-                employee_id=employee.id,
-                is_active=True,
-                created_at=datetime.now()
-            )
+                while User.query.filter_by(
+                    login=generated_login
+                ).first():
+                    generated_login = (
+                        base_login[:40]
+                        + str(secrets.randbelow(9000) + 1000)
+                    )
 
-            db.session.add(user)
-            db.session.flush()
+                # Генерируем временный пароль
+                alphabet = string.ascii_letters + string.digits + '!@#$%&*'
 
-            if role.name == 'руководитель':
-                db.session.add(Manager(employee_id=employee.id))
+                generated_password = (
+                    secrets.choice(string.ascii_uppercase)
+                    + secrets.choice(string.ascii_lowercase)
+                    + secrets.choice(string.digits)
+                    + secrets.choice('!@#$%&*')
+                    + ''.join(
+                        secrets.choice(alphabet)
+                        for _ in range(12)
+                    )
+                )
 
-            elif role.name == 'исполнитель':
-                db.session.add(Performer(employee_id=employee.id))
+                # Перемешиваем символы пароля
+                password_list = list(generated_password)
+                secrets.SystemRandom().shuffle(password_list)
+                generated_password = ''.join(password_list)
 
-            db.session.commit()
+                try:
+                    employee = Employee(
+                        surname=surname,
+                        first_name=first_name,
+                        patronymic=patronymic or None,
+                        phone=phone or None,
+                        department_id=department_id,
+                        position_id=position_id
+                    )
 
-            flash('Сотрудник и учётная запись успешно созданы.', 'success')
-            return redirect(url_for('admin.users'))
+                    db.session.add(employee)
+                    db.session.flush()
 
-        except Exception:
-            db.session.rollback()
-            flash('Не удалось создать пользователя. Проверьте данные.', 'danger')
-            return redirect(url_for('admin.create_user'))
+                    user = User(
+                        login=generated_login,
+                        password=generate_password_hash(
+                            generated_password
+                        ),
+                        role_id=role.id,
+                        employee_id=employee.id,
+                        is_active=True,
+                        created_at=datetime.now()
+                    )
+
+                    db.session.add(user)
+                    db.session.flush()
+
+                    if role.name == 'руководитель':
+                        db.session.add(
+                            Manager(employee_id=employee.id)
+                        )
+
+                    elif role.name == 'исполнитель':
+                        db.session.add(
+                            Performer(employee_id=employee.id)
+                        )
+
+                    db.session.commit()
+
+                    # Показываем данные администратору один раз
+                    return render_template(
+                        'admin/create_user.html',
+                        roles=roles,
+                        departments=departments,
+                        positions=positions,
+                        generated_login=generated_login,
+                        generated_password=generated_password,
+                        created=True
+                    )
+
+                except Exception:
+                    db.session.rollback()
+                    current_app.logger.exception(
+                        'Ошибка при создании пользователя'
+                    )
+                    flash(
+                        'Не удалось создать пользователя. Проверьте данные.',
+                        'danger'
+                    )
 
     return render_template(
         'admin/create_user.html',
         roles=roles,
         departments=departments,
-        positions=positions
+        positions=positions,
+        generated_login=generated_login,
+        generated_password=generated_password,
+        created=False
     )
 
 
