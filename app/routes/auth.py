@@ -1,4 +1,3 @@
-
 import re
 
 from flask import (
@@ -7,7 +6,7 @@ from flask import (
 )
 from werkzeug.security import check_password_hash
 
-from app.models import db, User
+from app.models import db, User, AuditLog
 
 
 auth = Blueprint('auth', __name__)
@@ -29,16 +28,13 @@ def login():
         login_value = request.form.get('login', '').strip()
         password = request.form.get('password', '')
 
-
         if not login_value or not password:
             flash('Заполните логин и пароль.', 'warning')
             return render_template('auth/login.html')
 
-
         if len(login_value) > 50 or not re.fullmatch(r'[A-Za-z0-9_.@-]+', login_value):
             flash('Логин содержит недопустимые символы.', 'warning')
             return render_template('auth/login.html')
-
 
         if len(password) > 128:
             flash('Некорректный пароль.', 'warning')
@@ -51,16 +47,13 @@ def login():
                 flash('Неверный логин или пароль.', 'danger')
                 return render_template('auth/login.html')
 
-
             if not user.is_active:
                 flash('Учётная запись заблокирована. Обратитесь к администратору.', 'danger')
                 return render_template('auth/login.html')
 
-
             if user.role is None:
                 flash('Для учётной записи не назначена роль. Обратитесь к администратору.', 'danger')
                 return render_template('auth/login.html')
-
 
             try:
                 password_valid = check_password_hash(user.password, password)
@@ -72,6 +65,18 @@ def login():
                 return render_template('auth/login.html')
 
 
+            log = AuditLog(
+                user_login=user.login,
+                action='login',
+                entity_name='users',
+                entity_id=user.id,
+                details='Успешная авторизация'
+            )
+
+            db.session.add(log)
+            db.session.commit()
+
+            # создаём пользовательскую сессию
             session.clear()
             session.permanent = True
             session['user_id'] = user.id
@@ -90,6 +95,9 @@ def login():
 
 @auth.route('/logout', methods=['POST'])
 def logout():
+
     session.clear()
+
     flash('Вы вышли из системы.', 'info')
+
     return redirect(url_for('auth.login'))

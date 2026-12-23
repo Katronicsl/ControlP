@@ -1,10 +1,14 @@
 
-from datetime import datetime, date
+from datetime import datetime, date, timedelta
+from sqlalchemy import func
 
 from flask import Blueprint, render_template, request, redirect, url_for, flash, session, current_app
 from werkzeug.security import generate_password_hash
 
-from app.models import db, User, Role, Employee, Manager, Performer, Department, Position, Task, TaskIssuance
+from app.models import (
+    db, User, Role, Employee, Manager, Performer,
+    Department, Position, Task, TaskIssuance, AuditLog
+)
 from app.decorators import role_required
 
 import secrets
@@ -241,3 +245,88 @@ def toggle_user(user_id):
         flash('Не удалось изменить статус учётной записи.', 'danger')
 
     return redirect(url_for('admin.users'))
+
+@admin.route('/audit-log')
+@role_required('администратор')
+def audit_log():
+
+    logs = AuditLog.query.order_by(
+        AuditLog.event_time.desc()
+    ).all()
+
+    return render_template(
+        'admin/audit_log.html',
+        logs=logs
+    )
+
+@admin.route('/reports')
+@role_required('администратор')
+def reports():
+    date_from = request.args.get('date_from', '')
+    date_to = request.args.get('date_to', '')
+
+    query = db.session.query(
+        TaskIssuance.status,
+        func.count(TaskIssuance.id)
+    )
+
+    filters = []
+
+    if date_from:
+        try:
+            start_date = datetime.strptime(date_from, '%Y-%m-%d').date()
+            filters.append(TaskIssuance.assigned_at >= start_date)
+        except ValueError:
+            flash('Некорректная начальная дата', 'error')
+            date_from = ''
+
+    if date_to:
+        try:
+            end_date = datetime.strptime(date_to, '%Y-%m-%d').date()
+            filters.append(
+                TaskIssuance.assigned_at < end_date + timedelta(days=1)
+            )
+        except ValueError:
+            flash('Некорректная конечная дата', 'error')
+            date_to = ''
+
+    if date_from and date_to and date_from > date_to:
+        flash('Начальная дата не может быть позже конечной', 'error')
+        filters = []
+
+    query = query.filter(*filters)
+
+    status_rows = query.group_by(TaskIssuance.status).all()
+
+    statuses = {
+        'ожидается': 0,
+        'в процессе': 0,
+        'выполнено': 0,
+        'отменено': 0
+    }
+
+    for status, count in status_rows:
+        statuses[status] = count
+
+    total = sum(statuses.values())
+    completed = statuses['выполнено']
+
+    overdue_query = db.session.query(
+        func.count(TaskIssuance.id)
+    ).join(Task, Task.id == TaskIssuance.task_id).filter(
+        Task.deadline < date.today(),
+        TaskIssuance.status.notin_(['выполнено', 'отменено']),
+        *filters
+    )
+
+    overdue = overdue_query.scalar() or 0
+
+    return render_template(
+        'admin/reports.html',
+        statuses=statuses,
+        total=total,
+        completed=completed,
+        overdue=overdue,
+        date_from=date_from,
+        date_to=date_to
+    )

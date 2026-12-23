@@ -8,7 +8,7 @@ from flask import (
 )
 from sqlalchemy import or_
 
-from app.models import db, Task, TaskIssuance, Manager
+from app.models import db, Task, TaskIssuance, Manager, AuditLog
 from app.decorators import role_required
 
 
@@ -225,6 +225,17 @@ def create_task():
 
                     try:
                         db.session.add(task)
+                        db.session.flush()
+
+                        log = AuditLog(
+                            user_login=g.current_user.login,
+                            action='insert',
+                            entity_name='tasks',
+                            entity_id=task.id,
+                            details=f'Создано поручение №{task.task_number}'
+                        )
+
+                        db.session.add(log)
                         db.session.commit()
 
                         flash('Поручение успешно создано.', 'success')
@@ -315,6 +326,15 @@ def edit_task(task_id):
                     task.manager_id = manager_id
 
                     try:
+                        log = AuditLog(
+                            user_login=g.current_user.login,
+                            action='update',
+                            entity_name='tasks',
+                            entity_id=task.id,
+                            details=f'Изменено поручение №{task.task_number}'
+                        )
+
+                        db.session.add(log)
                         db.session.commit()
 
                         flash('Поручение успешно изменено.', 'success')
@@ -350,6 +370,15 @@ def delete_task(task_id):
         return redirect(url_for('operator.tasks'))
 
     try:
+        log = AuditLog(
+            user_login=g.current_user.login,
+            action='delete',
+            entity_name='tasks',
+            entity_id=task.id,
+            details=f'Удалено поручение №{task.task_number}'
+        )
+
+        db.session.add(log)
         db.session.delete(task)
         db.session.commit()
 

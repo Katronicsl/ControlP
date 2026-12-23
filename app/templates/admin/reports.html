@@ -1,0 +1,612 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Отчётность — ControlP</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .reports-page {
+            max-width: 1400px;
+        }
+
+        .report-intro {
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 30px 34px;
+            margin-bottom: 25px;
+            border-radius: 18px;
+            background: linear-gradient(115deg, #253b65, #4169a8);
+            color: white;
+        }
+
+        .report-intro .welcome-label {
+            color: #b9d1ff;
+            letter-spacing: 1.5px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .report-intro h2 {
+            margin: 12px 0 8px;
+            font-size: 25px;
+            color: white;
+        }
+
+        .report-intro p {
+            max-width: 550px;
+            margin: 0;
+            color: #d7e3f7;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .report-decoration {
+            width: 110px;
+            height: 110px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 35px;
+            border: 1px solid rgba(255,255,255,.2);
+            border-radius: 28px;
+            background: rgba(255,255,255,.1);
+            color: rgba(255,255,255,.85);
+            font-size: 34px;
+            font-weight: 700;
+            transform: rotate(8deg);
+        }
+
+        .report-filter {
+            padding: 23px 26px;
+            margin-bottom: 23px;
+            border: 1px solid #e9edf4;
+            border-radius: 16px;
+            background: #fff;
+            box-shadow: 0 4px 18px rgba(30, 50, 80, .035);
+        }
+
+        .report-section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .report-section-heading h3 {
+            margin: 0 0 5px;
+            font-size: 17px;
+            color: #26344a;
+        }
+
+        .report-section-heading p {
+            margin: 0;
+            color: #929baa;
+            font-size: 13px;
+        }
+
+        .filter-fields {
+            display: flex;
+            align-items: end;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .date-field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .date-field label {
+            color: #667085;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .date-field input {
+            width: 190px;
+            padding: 11px 13px;
+            border: 1px solid #e1e6ef;
+            border-radius: 9px;
+            background: #fafbfd;
+            color: #344054;
+            font: inherit;
+            font-size: 13px;
+            outline: none;
+            transition: .2s;
+        }
+
+        .date-field input:focus {
+            border-color: #5279c5;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(82,121,197,.1);
+        }
+
+        .filter-submit {
+            padding: 12px 19px;
+            border: none;
+            border-radius: 9px;
+            background: #4169a8;
+            color: white;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .filter-submit:hover {
+            background: #31568f;
+            transform: translateY(-1px);
+        }
+
+        .filter-reset {
+            padding: 12px 16px;
+            border: 1px solid #e1e6ef;
+            border-radius: 9px;
+            background: white;
+            color: #667085;
+            text-decoration: none;
+            font-size: 13px;
+            transition: .2s;
+        }
+
+        .filter-reset:hover {
+            background: #f5f7fa;
+        }
+
+        .report-stats {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 17px;
+            margin-bottom: 23px;
+        }
+
+        .report-stat {
+            position: relative;
+            overflow: hidden;
+            padding: 22px;
+            border: 1px solid #e9edf4;
+            border-radius: 15px;
+            background: white;
+            box-shadow: 0 4px 18px rgba(30, 50, 80, .035);
+        }
+
+        .report-stat-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 19px;
+        }
+
+        .report-stat-icon {
+            width: 42px;
+            height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            font-size: 19px;
+            font-weight: 600;
+        }
+
+        .icon-blue {
+            color: #4774c3;
+            background: #edf3ff;
+        }
+
+        .icon-green {
+            color: #39946d;
+            background: #eaf7f0;
+        }
+
+        .icon-orange {
+            color: #c58a38;
+            background: #fff5e7;
+        }
+
+        .icon-purple {
+            color: #8864bc;
+            background: #f3edfc;
+        }
+
+        .report-stat-label {
+            color: #7d8798;
+            font-size: 13px;
+        }
+
+        .report-stat-value {
+            display: block;
+            margin-top: 7px;
+            color: #26344a;
+            font-size: 31px;
+            font-weight: 700;
+            letter-spacing: -.8px;
+        }
+
+        .report-stat-description {
+            display: block;
+            margin-top: 7px;
+            color: #a0a8b5;
+            font-size: 11px;
+        }
+
+        .report-bottom-grid {
+            display: grid;
+            grid-template-columns: 1.15fr .85fr;
+            gap: 20px;
+        }
+
+        .report-panel {
+            padding: 25px;
+            border: 1px solid #e9edf4;
+            border-radius: 16px;
+            background: white;
+            box-shadow: 0 4px 18px rgba(30, 50, 80, .035);
+        }
+
+        .report-panel h3 {
+            margin: 0 0 6px;
+            color: #26344a;
+            font-size: 17px;
+        }
+
+        .report-panel-subtitle {
+            margin: 0 0 25px;
+            color: #929baa;
+            font-size: 12px;
+        }
+
+        .status-item {
+            margin-bottom: 22px;
+        }
+
+        .status-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .status-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .status-name {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            color: #536075;
+            font-size: 13px;
+        }
+
+        .status-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+        }
+
+        .status-count {
+            color: #26344a;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .status-track {
+            height: 8px;
+            overflow: hidden;
+            border-radius: 20px;
+            background: #f0f2f6;
+        }
+
+        .status-fill {
+            height: 100%;
+            width: calc(var(--progress) * 1%);
+            border-radius: 20px;
+            background: var(--status-color);
+            transition: width .4s ease;
+        }
+
+        .summary-list {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .summary-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px 0;
+            border-bottom: 1px solid #edf0f4;
+        }
+
+        .summary-row:last-child {
+            border-bottom: none;
+        }
+
+        .summary-row span {
+            color: #687386;
+            font-size: 13px;
+        }
+
+        .summary-row strong {
+            color: #26344a;
+            font-size: 15px;
+        }
+
+        .report-empty {
+            padding: 25px;
+            text-align: center;
+            color: #929baa;
+            font-size: 13px;
+        }
+
+        @media (max-width: 1100px) {
+            .report-stats {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 800px) {
+            .report-bottom-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .report-intro {
+                padding: 23px;
+            }
+
+            .report-decoration {
+                display: none;
+            }
+
+            .report-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-fields {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .date-field input {
+                box-sizing: border-box;
+                width: 100%;
+            }
+
+            .filter-submit,
+            .filter-reset {
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<script src="{{ url_for('static', filename='js/sidebar.js') }}"></script>
+
+<body class="admin-body">
+
+<aside class="sidebar">
+    <a class="brand" href="{{ url_for('admin.dashboard') }}">
+        <span class="brand-icon">C</span>
+        <span>ControlP</span>
+    </a>
+
+    <div class="sidebar-label">МЕНЮ</div>
+
+    <a class="sidebar-link" href="{{ url_for('admin.dashboard') }}">
+        <span>▦</span> Главная
+    </a>
+
+    <a class="sidebar-link" href="{{ url_for('admin.users') }}">
+        <span>♙</span> Пользователи
+    </a>
+
+    <a class="sidebar-link" href="{{ url_for('admin.audit_log') }}">
+        <span>▤</span> Журнал действий
+    </a>
+
+    <a class="sidebar-link active" href="{{ url_for('admin.reports') }}">
+        <span>▥</span> Отчётность
+    </a>
+
+    <div class="sidebar-bottom">
+        <div class="sidebar-user">
+            <div class="avatar">А</div>
+            <div>
+                <strong>Администратор</strong>
+                <small>Управление системой</small>
+            </div>
+        </div>
+
+        <form action="{{ url_for('auth.logout') }}" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="logout-button" type="submit">Выйти из системы</button>
+        </form>
+    </div>
+</aside>
+
+<main class="admin-content reports-page">
+
+    <button class="sidebar-toggle" id="sidebarToggle"
+            type="button" aria-label="Скрыть меню">
+        ☰
+    </button>
+
+    <header class="page-header">
+        <div>
+            <div class="breadcrumb">ControlP / Отчётность</div>
+            <h1>Отчётность</h1>
+            <p>Анализ и контроль выполнения поручений</p>
+        </div>
+        <div class="header-date">{{ now }}</div>
+    </header>
+
+    <section class="report-intro">
+        <div>
+            <span class="welcome-label">АНАЛИТИЧЕСКИЙ РАЗДЕЛ</span>
+            <h2>Статистика поручений</h2>
+            <p>
+                Общая информация о назначениях, выполнении и соблюдении
+                установленных сроков. Выберите период, чтобы получить отчёт
+                за нужный промежуток времени.
+            </p>
+        </div>
+        <div class="report-decoration">CP</div>
+    </section>
+
+    <section class="report-filter">
+        <div class="report-section-heading">
+            <div>
+                <h3>Параметры отчёта</h3>
+                <p>Укажите период для формирования статистики</p>
+            </div>
+        </div>
+
+        <form method="GET" action="{{ url_for('admin.reports') }}"
+              class="filter-fields">
+
+            <div class="date-field">
+                <label for="date_from">НАЧАЛО ПЕРИОДА</label>
+                <input type="date" id="date_from" name="date_from"
+                       value="{{ date_from }}">
+            </div>
+
+            <div class="date-field">
+                <label for="date_to">КОНЕЦ ПЕРИОДА</label>
+                <input type="date" id="date_to" name="date_to"
+                       value="{{ date_to }}">
+            </div>
+
+            <button type="submit" class="filter-submit">
+                Сформировать отчёт
+            </button>
+
+            <a href="{{ url_for('admin.reports') }}" class="filter-reset">
+                Сбросить фильтр
+            </a>
+        </form>
+    </section>
+
+    <section class="report-stats">
+
+        <div class="report-stat">
+            <div class="report-stat-top">
+                <span class="report-stat-label">Всего назначений</span>
+                <div class="report-stat-icon icon-blue">▤</div>
+            </div>
+            <strong class="report-stat-value">{{ total }}</strong>
+            <small class="report-stat-description">Все назначения за период</small>
+        </div>
+
+        <div class="report-stat">
+            <div class="report-stat-top">
+                <span class="report-stat-label">Выполнено</span>
+                <div class="report-stat-icon icon-green">✓</div>
+            </div>
+            <strong class="report-stat-value">{{ completed }}</strong>
+            <small class="report-stat-description">Завершённые назначения</small>
+        </div>
+
+        <div class="report-stat">
+            <div class="report-stat-top">
+                <span class="report-stat-label">Просрочено</span>
+                <div class="report-stat-icon icon-orange">!</div>
+            </div>
+            <strong class="report-stat-value">{{ overdue }}</strong>
+            <small class="report-stat-description">С истёкшим сроком выполнения</small>
+        </div>
+
+        <div class="report-stat">
+            <div class="report-stat-top">
+                <span class="report-stat-label">В процессе</span>
+                <div class="report-stat-icon icon-purple">◷</div>
+            </div>
+            <strong class="report-stat-value">{{ statuses['в процессе'] }}</strong>
+            <small class="report-stat-description">Находятся в работе</small>
+        </div>
+
+    </section>
+
+    <section class="report-bottom-grid">
+
+        <div class="report-panel">
+            <h3>Распределение по статусам</h3>
+            <p class="report-panel-subtitle">
+                Соотношение назначений по текущему состоянию
+            </p>
+
+            {% set status_data = [
+                ('Ожидается', statuses['ожидается'], '#91A7C0'),
+                ('В процессе', statuses['в процессе'], '#D7A14B'),
+                ('Выполнено', statuses['выполнено'], '#4D9A78'),
+                ('Отменено', statuses['отменено'], '#B87575')
+            ] %}
+
+            {% for label, value, color in status_data %}
+            <div class="status-item">
+                <div class="status-info">
+                    <div class="status-name">
+                        <span class="status-dot"
+                              style="background: {{ color }}"></span>
+                        {{ label }}
+                    </div>
+                    <strong class="status-count">{{ value }}</strong>
+                </div>
+
+                <div class="status-track">
+                    <div class="status-fill"
+                         style="--progress: {{ ((value / total) * 100) | round(1) if total > 0 else 0 }}; --status-color: {{ color }};">
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="report-panel">
+            <h3>Сводка отчёта</h3>
+            <p class="report-panel-subtitle">
+                Количество назначений по каждой категории
+            </p>
+
+            <div class="summary-list">
+                <div class="summary-row">
+                    <span>Всего назначений</span>
+                    <strong>{{ total }}</strong>
+                </div>
+
+                <div class="summary-row">
+                    <span>Ожидается</span>
+                    <strong>{{ statuses['ожидается'] }}</strong>
+                </div>
+
+                <div class="summary-row">
+                    <span>В процессе</span>
+                    <strong>{{ statuses['в процессе'] }}</strong>
+                </div>
+
+                <div class="summary-row">
+                    <span>Выполнено</span>
+                    <strong>{{ statuses['выполнено'] }}</strong>
+                </div>
+
+                <div class="summary-row">
+                    <span>Отменено</span>
+                    <strong>{{ statuses['отменено'] }}</strong>
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+</main>
+
+</body>
+</html>

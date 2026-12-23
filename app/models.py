@@ -164,3 +164,25 @@ class Notification(db.Model):
     message = db.Column(db.Text, nullable=False)
     created_at = db.Column(db.DateTime, nullable=False)
     is_read = db.Column(db.Boolean, nullable=False, default=False)
+
+class AuditLog(db.Model):
+    __tablename__ = 'audit_log'
+    __table_args__ = {'schema': 'coursework'}
+
+    id = db.Column(db.Integer, primary_key=True)
+
+    event_time = db.Column(
+        db.DateTime,
+        nullable=False,
+        server_default=db.func.current_timestamp()
+    )
+
+    user_login = db.Column(db.String(50), nullable=False)
+
+    action = db.Column(db.String(20), nullable=False)
+
+    entity_name = db.Column(db.String(50), nullable=False)
+
+    entity_id = db.Column(db.Integer)
+
+    details = db.Column(db.String(255))

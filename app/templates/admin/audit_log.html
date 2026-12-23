@@ -1,0 +1,199 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Журнал действий — ControlP</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<script src="{{ url_for('static', filename='js/sidebar.js') }}"></script>
+
+<body class="admin-body">
+
+<aside class="sidebar">
+    <a class="brand" href="{{ url_for('admin.dashboard') }}">
+        <span class="brand-icon">C</span>
+        <span>ControlP</span>
+    </a>
+
+    <div class="sidebar-label">МЕНЮ</div>
+
+    <a class="sidebar-link" href="{{ url_for('admin.dashboard') }}">
+        <span>▦</span> Главная
+    </a>
+
+    <a class="sidebar-link" href="{{ url_for('admin.users') }}">
+        <span>♙</span> Пользователи
+    </a>
+
+    <a class="sidebar-link active" href="{{ url_for('admin.audit_log') }}">
+        <span>▤</span> Журнал действий
+    </a>
+    <a class="sidebar-link" href="{{ url_for('admin.reports') }}">
+    <span>▥</span> Отчётность
+    </a>
+    
+
+    <div class="sidebar-bottom">
+        <div class="sidebar-user">
+            <div class="avatar">А</div>
+            <div>
+                <strong>Администратор</strong>
+                <small>Управление системой</small>
+            </div>
+        </div>
+
+        <form action="{{ url_for('auth.logout') }}" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="logout-button" type="submit">
+                Выйти из системы
+            </button>
+        </form>
+    </div>
+</aside>
+
+<main class="admin-content">
+
+    <button class="sidebar-toggle" id="sidebarToggle"
+            type="button" aria-label="Скрыть меню">
+        ☰
+    </button>
+
+    <header class="page-header">
+        <div>
+            <div class="breadcrumb">ControlP / Журнал действий</div>
+            <h1>Журнал действий</h1>
+            <p>История действий пользователей в системе</p>
+        </div>
+    </header>
+
+    <section class="panel">
+
+        <div class="panel-heading">
+            <div>
+                <h3>История операций</h3>
+                <p>Всего записей: {{ logs|length }}</p>
+            </div>
+        </div>
+
+        <div style="overflow-x: auto;">
+
+            <table class="audit-table">
+                <thead>
+                    <tr>
+                        <th>Дата и время</th>
+                        <th>Пользователь</th>
+                        <th>Действие</th>
+                        <th>Объект</th>
+                        <th>ID записи</th>
+                        <th>Описание</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for log in logs %}
+                    <tr>
+                        <td>
+                            {{ log.event_time.strftime('%d.%m.%Y %H:%M:%S') if log.event_time else '—' }}
+                        </td>
+
+                        <td>{{ log.user_login }}</td>
+
+                        <td>
+                            {% if log.action == 'login' %}
+                                <span class="audit-badge login">Вход</span>
+                            {% elif log.action == 'insert' %}
+                                <span class="audit-badge insert">Создание</span>
+                            {% elif log.action == 'update' %}
+                                <span class="audit-badge update">Изменение</span>
+                            {% elif log.action == 'delete' %}
+                                <span class="audit-badge delete">Удаление</span>
+                            {% else %}
+                                {{ log.action }}
+                            {% endif %}
+                        </td>
+
+                        <td>{{ log.entity_name }}</td>
+
+                        <td>{{ log.entity_id if log.entity_id is not none else '—' }}</td>
+
+                        <td>{{ log.details or '—' }}</td>
+                    </tr>
+
+                    {% else %}
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 30px;">
+                            Записей в журнале пока нет
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        </div>
+    </section>
+
+</main>
+
+<style>
+.audit-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 750px;
+}
+
+.audit-table th,
+.audit-table td {
+    padding: 15px 12px;
+    text-align: left;
+    border-bottom: 1px solid #e8edf3;
+    font-size: 13px;
+}
+
+.audit-table th {
+    color: #78869a;
+    font-weight: 600;
+    background: #f8fafc;
+}
+
+.audit-table td {
+    color: #344256;
+}
+
+.audit-table tbody tr:hover {
+    background: #f8fafc;
+}
+
+.audit-badge {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.audit-badge.login {
+    background: #e5f4eb;
+    color: #32845a;
+}
+
+.audit-badge.insert {
+    background: #e7f0ff;
+    color: #3974bd;
+}
+
+.audit-badge.update {
+    background: #fff3df;
+    color: #b17a25;
+}
+
+.audit-badge.delete {
+    background: #fce8e8;
+    color: #bd5555;
+}
+</style>
+
+</body>
+</html>
